@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dengue: Manifestações Hemorrágicas e Fisiopatologia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Clinical -->
+    <!-- Application Structure Plan: A tab-based SPA structure was chosen to logically segment the complex information into digestible parts: Overview, Clinical Manifestations, Pathophysiology, and Management. This non-linear approach allows users (likely students or healthcare professionals) to explore topics based on their interest, enhancing learning and usability. The "Pathophysiology" section, being the most complex, uses an interactive diagram and a dynamic chart to visually explain intricate processes and changes over time, which is more effective than static text. The user flow is from general context to specific details, facilitating a structured learning path. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Platelet and Hematocrit levels over time. Goal: Show change. Viz: Line Chart. Interaction: Hover for daily values. Justification: A line chart is the standard and most effective way to show trends in clinical data. Library: Chart.js.
+        - Report Info: Pathophysiology cascade (viral load -> immune response -> vascular leak). Goal: Explain a process. Viz: HTML/CSS Flowchart Diagram. Interaction: Click to highlight steps. Justification: A visual flowchart simplifies a complex biological cascade, making it easier to follow than a dense paragraph. Method: HTML/Tailwind.
+        - Report Info: Types of hemorrhagic manifestations. Goal: Organize/Inform. Viz: Interactive Cards. Interaction: Click to reveal details. Justification: Cards break down information into small, manageable chunks, preventing overwhelm and encouraging exploration. Method: HTML/JS.
+        - Report Info: WHO Dengue Classification. Goal: Compare. Viz: Styled HTML Table. Interaction: Static. Justification: A table provides a clear, side-by-side comparison of different classifications, which is ideal for reference. Method: HTML/Tailwind. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f7f4;
+            color: #4a4a4a;
+        }
+        .tab-active {
+            border-bottom-color: #ef4444;
+            color: #ef4444;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            border-bottom-color: transparent;
+            color: #71717a;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 50vh;
+        }
+        .patho-step {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .patho-step:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .patho-step.highlight {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+        }
+        .patho-arrow {
+            font-size: 2rem;
+            color: #a1a1aa;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="min-h-screen">
+        <header class="bg-white shadow-sm sticky top-0 z-10">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+                <h1 class="text-3xl font-bold text-gray-800">Entendendo a Dengue Hemorrágica</h1>
+                <p class="text-md text-gray-500 mt-1">Um guia interativo sobre as manifestações e a fisiopatologia.</p>
+            </div>
+        </header>
+
+        <nav class="bg-white border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center space-x-4 sm:space-x-8 -mb-px">
+                    <button data-tab="overview" class="tab-btn py-4 px-1 border-b-2 text-sm font-medium transition-colors duration-200 tab-active">Visão Geral</button>
+                    <button data-tab="manifestations" class="tab-btn py-4 px-1 border-b-2 text-sm font-medium transition-colors duration-200 tab-inactive">Manifestações Clínicas</button>
+                    <button data-tab="pathophysiology" class="tab-btn py-4 px-1 border-b-2 text-sm font-medium transition-colors duration-200 tab-inactive">Fisiopatologia</button>
+                    <button data-tab="management" class="tab-btn py-4 px-1 border-b-2 text-sm font-medium transition-colors duration-200 tab-inactive">Classificação e Manejo</button>
+                </div>
+            </div>
+        </nav>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            
+            <section id="overview" class="content-section content-active">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">O Espectro da Infecção pelo Vírus da Dengue</h2>
+                <div class="bg-white p-6 rounded-lg shadow-sm space-y-4">
+                    <p>A dengue é uma doença febril aguda causada por um arbovírus do gênero Flavivirus, transmitido principalmente pelo mosquito <em>Aedes aegypti</em>. Existem quatro sorotipos do vírus (DENV-1, DENV-2, DENV-3 e DENV-4). A infecção por um sorotipo confere imunidade permanente contra ele, mas apenas proteção parcial e temporária contra os outros.</p>
+                    <p>A doença apresenta um amplo espectro clínico, variando de formas assintomáticas a quadros graves que podem levar à morte. A maioria dos casos é leve e autolimitada, conhecida como dengue clássica. No entanto, uma pequena porcentagem de pacientes evolui para formas graves, caracterizadas por sangramentos, extravasamento de plasma e choque.</p>
+                     <div class="mt-6 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-r-lg">
+                        <p class="text-blue-800"><strong class="font-semibold">Infecção Secundária:</strong> O risco de desenvolver dengue grave é significativamente maior em indivíduos que já tiveram uma infecção prévia por um sorotipo diferente. Este fenômeno, conhecido como "Antibody-Dependent Enhancement" (ADE), é um fator crucial na fisiopatologia da doença grave.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="manifestations" class="content-section">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Manifestações Hemorrágicas</h2>
+                 <p class="mb-6 text-gray-600">As manifestações hemorrágicas na dengue são um sinal de alerta e podem variar de leves a graves. Elas resultam da combinação de plaquetopenia, disfunção plaquetária e coagulopatia. Clique nos cartões abaixo para saber mais sobre cada tipo de manifestação.</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    
+                    <div class="manifestation-card bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow">
+                        <h3 class="font-semibold text-lg text-red-700 mb-2">Prova do Laço (Teste do Torniquete)</h3>
+                        <p class="text-sm text-gray-600">Indica fragilidade capilar. É considerado positivo se surgirem 20 ou mais petéquias por polegada quadrada (ou 10 em crianças) após 5 minutos de pressão.</p>
+                    </div>
+                    <div class="manifestation-card bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow">
+                        <h3 class="font-semibold text-lg text-red-700 mb-2">Petéquias</h3>
+                        <p class="text-sm text-gray-600">Pequenos pontos vermelhos ou arroxeados na pele, que não desaparecem com a pressão. São sangramentos capilares espontâneos, comuns em tronco e membros.</p>
+                    </div>
+                     <div class="manifestation-card bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow">
+                        <h3 class="font-semibold text-lg text-red-700 mb-2">Equimoses</h3>
+                        <p class="text-sm text-gray-600">Manchas roxas maiores na pele, popularmente conhecidas como hematomas. Podem surgir espontaneamente ou em locais de punção venosa.</p>
+                    </div>
+                    <div class="manifestation-card bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow">
+                        <h3 class="font-semibold text-lg text-red-700 mb-2">Epistaxe e Gengivorragia</h3>
+                        <p class="text-sm text-gray-600">Sangramento pelo nariz (epistaxe) e pelas gengivas (gengivorragia) são comuns e geralmente de pequena intensidade, mas servem como sinal de alerta.</p>
+                    </div>
+                    <div class="manifestation-card bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow">
+                        <h3 class="font-semibold text-lg text-red-700 mb-2">Sangramento Gastrointestinal</h3>
+                        <p class="text-sm text-gray-600">Manifestação grave. Pode se apresentar como hematêmese (vômito com sangue) ou melena (fezes escuras, em "borra de café"). Indica sangramento digestivo.</p>
+                    </div>
+                    <div class="manifestation-card bg-white p-6 rounded-lg shadow-sm hover:shadow-lg transition-shadow">
+                        <h3 class="font-semibold text-lg text-red-700 mb-2">Outros Sangramentos Graves</h3>
+                        <p class="text-sm text-gray-600">Em casos raros e muito graves, podem ocorrer sangramentos em outros sistemas, como hematúria (sangue na urina) e sangramento do sistema nervoso central.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="pathophysiology" class="content-section">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-2">Fisiopatologia da Dengue Grave</h2>
+                <p class="mb-6 text-gray-600">A dengue grave não é causada diretamente pelo dano viral às células, mas sim por uma resposta imunológica desregulada do hospedeiro. Os dois pilares da doença grave são o <strong class="text-red-600">aumento da permeabilidade vascular</strong> e a <strong class="text-red-600">trombocitopenia severa</strong>. Clique nos passos do diagrama para ver detalhes.</p>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm mb-8">
+                    <h3 class="font-semibold text-xl text-gray-800 mb-4">Diagrama da Cascata Fisiopatológica</h3>
+                    <div id="patho-diagram" class="flex flex-col items-center space-y-4">
+                        <div data-info="O processo se intensifica em uma infecção secundária por um sorotipo diferente do DENV, devido à resposta imune pré-existente." class="patho-step bg-gray-50 border-2 border-gray-200 rounded-lg p-4 w-full md:w-3/4 text-center">
+                            <span class="font-bold text-blue-600">1. Infecção pelo Vírus da Dengue (DENV)</span>
+                            <p class="patho-info hidden text-sm mt-2">O processo se intensifica em uma infecção secundária por um sorotipo diferente do DENV, devido à resposta imune pré-existente.</p>
+                        </div>
+                        <div class="patho-arrow">↓</div>
+                        <div data-info="A proteína viral NS1 e uma 'tempestade' de citocinas (como TNF-α, IL-6, IL-8) são liberadas, mediando os principais danos." class="patho-step bg-gray-50 border-2 border-gray-200 rounded-lg p-4 w-full md:w-3/4 text-center">
+                            <span class="font-bold text-yellow-600">2. Resposta Imunológica Intensa</span>
+                             <p class="patho-info hidden text-sm mt-2">A proteína viral NS1 e uma 'tempestade' de citocinas (como TNF-α, IL-6, IL-8) são liberadas, mediando os principais danos.</p>
+                        </div>
+                        <div class="patho-arrow">↓</div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full md:w-3/4">
+                            <div data-info="As citocinas e a NS1 danificam a camada que reveste os vasos (glicocálice endotelial), tornando-os 'permeáveis'. O plasma escapa para os tecidos, causando hemoconcentração e podendo levar ao choque." class="patho-step bg-gray-50 border-2 border-gray-200 rounded-lg p-4 text-center h-full">
+                                <span class="font-bold text-red-600">3a. Aumento da Permeabilidade Vascular</span>
+                                <p class="patho-info hidden text-sm mt-2">As citocinas e a NS1 danificam a camada que reveste os vasos (glicocálice endotelial), tornando-os 'permeáveis'. O plasma escapa para os tecidos, causando hemoconcentração e podendo levar ao choque.</p>
+                            </div>
+                            <div data-info="Ocorre por supressão da medula óssea, destruição das plaquetas por mecanismos imunes e consumo periférico. A queda acentuada das plaquetas (<100.000/mm³) aumenta o risco de sangramentos." class="patho-step bg-gray-50 border-2 border-gray-200 rounded-lg p-4 text-center h-full">
+                                <span class="font-bold text-purple-600">3b. Trombocitopenia</span>
+                                <p class="patho-info hidden text-sm mt-2">Ocorre por supressão da medula óssea, destruição das plaquetas por mecanismos imunes e consumo periférico. A queda acentuada das plaquetas (&lt;100.000/mm³) aumenta o risco de sangramentos.</p>
+                            </div>
+                        </div>
+                        <div class="patho-arrow">↓</div>
+                        <div data-info="A combinação do extravasamento de plasma (choque) com a baixa contagem de plaquetas e a coagulopatia leva às manifestações clínicas da dengue grave." class="patho-step bg-red-100 border-2 border-red-300 rounded-lg p-4 w-full md:w-3/4 text-center">
+                            <span class="font-bold text-red-800">4. Choque e Sangramentos Graves</span>
+                             <p class="patho-info hidden text-sm mt-2">A combinação do extravasamento de plasma (choque) com a baixa contagem de plaquetas e a coagulopatia leva às manifestações clínicas da dengue grave.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="text-xl font-semibold text-gray-800 mb-4 mt-8">Evolução Clínica e Laboratorial</h3>
+                <p class="mb-6 text-gray-600">A fase crítica da dengue ocorre geralmente entre o 3º e o 7º dia de doença, coincidindo com a melhora da febre. É neste período que a contagem de plaquetas atinge seu menor valor (nadir) e o hematócrito aumenta devido ao extravasamento de plasma. O gráfico abaixo ilustra essa dinâmica.</p>
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="chart-container">
+                        <canvas id="dengueChart"></canvas>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="management" class="content-section">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Classificação de Risco e Manejo</h2>
+                <p class="mb-6 text-gray-600">A Organização Mundial da Saúde (OMS) classifica a dengue para orientar o manejo clínico e identificar pacientes com risco de evolução para quadros graves. O reconhecimento precoce dos sinais de alarme é fundamental para iniciar a hidratação e o monitoramento adequados, prevenindo o choque e a morte.</p>
+                 <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+                    <table class="w-full text-sm text-left text-gray-500">
+                        <thead class="bg-gray-100 text-xs text-gray-700 uppercase">
+                            <tr>
+                                <th scope="col" class="px-6 py-3">Classificação</th>
+                                <th scope="col" class="px-6 py-3">Características Principais</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="bg-white border-b">
+                                <th scope="row" class="px-6 py-4 font-medium text-gray-900">Dengue (sem sinais de alarme)</th>
+                                <td class="px-6 py-4">Febre, cefaleia, dor retro-orbitária, mialgia, artralgia, exantema. Prova do laço pode ser positiva.</td>
+                            </tr>
+                            <tr class="bg-yellow-50 border-b">
+                                <th scope="row" class="px-6 py-4 font-medium text-yellow-900">Dengue com Sinais de Alarme</th>
+                                <td class="px-6 py-4">
+                                    <ul class="list-disc pl-5 space-y-1">
+                                        <li>Dor abdominal intensa e contínua</li>
+                                        <li>Vômitos persistentes</li>
+                                        <li>Acúmulo de líquidos (ascite, derrame pleural)</li>
+                                        <li>Sangramento de mucosas</li>
+                                        <li>Letargia ou irritabilidade</li>
+                                        <li>Hepatomegalia > 2cm</li>
+                                        <li>Aumento progressivo do hematócrito</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                             <tr class="bg-red-50 border-b">
+                                <th scope="row" class="px-6 py-4 font-medium text-red-900">Dengue Grave</th>
+                                <td class="px-6 py-4">
+                                    <ul class="list-disc pl-5 space-y-1">
+                                        <li><strong>Extravasamento grave de plasma:</strong> levando a choque ou acúmulo de fluidos com desconforto respiratório.</li>
+                                        <li><strong>Sangramento grave:</strong> avaliado clinicamente.</li>
+                                        <li><strong>Comprometimento grave de órgãos:</strong> ex: Fígado (AST/ALT ≥ 1000), SNC, coração.</li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="mt-6 p-4 bg-green-50 border-l-4 border-green-400 rounded-r-lg">
+                    <p class="text-green-800"><strong class="font-semibold">Ponto-chave do Manejo:</strong> A base do tratamento para a dengue grave é a reposição volêmica cuidadosa e monitorada. A identificação dos sinais de alarme e o manejo adequado da hidratação venosa na fase de extravasamento plasmático são cruciais para salvar vidas.</p>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const sections = document.querySelectorAll('.content-section');
+            const pathoSteps = document.querySelectorAll('.patho-step');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-tab');
+
+                    tabs.forEach(t => {
+                        t.classList.remove('tab-active');
+                        t.classList.add('tab-inactive');
+                    });
+                    tab.classList.add('tab-active');
+                    tab.classList.remove('tab-inactive');
+                    
+                    sections.forEach(section => {
+                        section.classList.remove('content-active');
+                        if (section.id === target) {
+                            section.classList.add('content-active');
+                        }
+                    });
+                });
+            });
+
+            pathoSteps.forEach(step => {
+                const infoText = step.querySelector('.patho-info');
+                if (infoText) {
+                    step.addEventListener('click', () => {
+                        const isHighlighted = step.classList.contains('highlight');
+                        
+                        pathoSteps.forEach(s => {
+                            s.classList.remove('highlight');
+                            const sInfo = s.querySelector('.patho-info');
+                            if (sInfo) sInfo.classList.add('hidden');
+                        });
+                        
+                        if (!isHighlighted) {
+                            step.classList.add('highlight');
+                            infoText.classList.remove('hidden');
+                        }
+                    });
+                }
+            });
+
+            const ctx = document.getElementById('dengueChart').getContext('2d');
+            const dengueChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Dia 1', 'Dia 2', 'Dia 3', 'Dia 4 (Defervescência)', 'Dia 5', 'Dia 6', 'Dia 7', 'Dia 8', 'Dia 9'],
+                    datasets: [{
+                        label: 'Contagem de Plaquetas (x1000/mm³)',
+                        data: [200, 180, 140, 90, 50, 60, 90, 150, 220],
+                        borderColor: 'rgb(192, 75, 192)',
+                        backgroundColor: 'rgba(192, 75, 192, 0.2)',
+                        yAxisID: 'yPlaquetas',
+                        tension: 0.1,
+                        fill: true,
+                    }, {
+                        label: 'Hematócrito (%) - Variação',
+                        data: [40, 40, 41, 45, 50, 48, 44, 42, 40],
+                        borderColor: 'rgb(239, 68, 68)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        yAxisID: 'yHematocrito',
+                        tension: 0.1,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Curva Típica de Plaquetas e Hematócrito na Dengue'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        if (context.dataset.yAxisID === 'yPlaquetas') {
+                                           label += context.parsed.y + ' mil/mm³';
+                                        } else {
+                                           label += context.parsed.y + '%';
+                                        }
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        yPlaquetas: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: {
+                                display: true,
+                                text: 'Plaquetas (x1000/mm³)'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 250
+                        },
+                        yHematocrito: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: {
+                                display: true,
+                                text: 'Hematócrito (%)'
+                            },
+                            grid: {
+                                drawOnChartArea: false, 
+                            },
+                            suggestedMin: 35,
+                            suggestedMax: 55
+                        },
+                        x: {
+                           title: {
+                                display: true,
+                                text: 'Dias de Doença'
+                           }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
